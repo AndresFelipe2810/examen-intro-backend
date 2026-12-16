@@ -1,0 +1,70 @@
+@startuml
+title Diagrama UML E-R - Tienda de libros (3FN)
+hide circle
+hide methods
+skinparam linetype ortho
+
+class editorial {
+  <b>PK</b>  id_editorial : INT
+  nombre : VARCHAR(100)  [NOT NULL, UNIQUE]
+}
+class categoria {
+  <b>PK</b>  id_categoria : INT
+  nombre : VARCHAR(80)  [NOT NULL, UNIQUE]
+}
+class autor {
+  <b>PK</b>  id_autor : INT
+  nombre : VARCHAR(150)  [NOT NULL]
+}
+class libro {
+  <b>PK</b>  isbn : VARCHAR(17)
+  titulo : VARCHAR(200)  [NOT NULL]
+  fecha_publicacion : DATE
+  precio : DECIMAL(10,2)  [NOT NULL, >= 0]
+  stock : INT  [NOT NULL, >= 0]
+  <b>FK</b>  id_editorial : INT  [NOT NULL]
+  <b>FK</b>  id_categoria : INT  [NOT NULL]
+}
+class libro_autor {
+  <b>PK, FK</b>  isbn : VARCHAR(17)
+  <b>PK, FK</b>  id_autor : INT
+}
+class cliente {
+  <b>PK</b>  id_cliente : INT
+  nombre : VARCHAR(100)  [NOT NULL]
+  apellido : VARCHAR(100)  [NOT NULL]
+  correo : VARCHAR(150)  [NOT NULL, UNIQUE]
+  direccion : VARCHAR(255)
+  telefono : VARCHAR(20)
+}
+class pedido {
+  <b>PK</b>  id_pedido : INT
+  <b>FK</b>  id_cliente : INT  [NOT NULL]
+}
+class detalle_pedido {
+  <b>PK, FK</b>  id_pedido : INT
+  <b>PK, FK</b>  isbn : VARCHAR(17)
+  cantidad : INT  [NOT NULL, > 0]
+  precio_unitario : DECIMAL(10,2)  [NOT NULL, >= 0]
+}
+class transaccion {
+  <b>PK</b>  id_transaccion : INT
+  monto : DECIMAL(10,2)  [NOT NULL, >= 0]
+  <b>FK</b>  id_pedido : INT  [NOT NULL, UNIQUE]
+  <b>FK</b>  id_metodo : INT  [NOT NULL]
+}
+class metodo_pago {
+  <b>PK</b>  id_metodo : INT
+  nombre : VARCHAR(50)  [NOT NULL, UNIQUE]
+}
+
+editorial "1" -- "0..*" libro : publica
+categoria "1" -- "0..*" libro : clasifica
+autor "1" -- "0..*" libro_autor : escribe
+libro "1" -- "1..*" libro_autor : tiene
+libro "1" -- "0..*" detalle_pedido : aparece en
+pedido "1" -- "1..*" detalle_pedido : contiene
+cliente "1" -- "0..*" pedido : realiza
+pedido "1" -- "0..1" transaccion : genera
+metodo_pago "1" -- "0..*" transaccion : se usa en
+@enduml
